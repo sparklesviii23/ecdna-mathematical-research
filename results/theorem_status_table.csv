@@ -1,0 +1,11 @@
+id,claim,proof_status,formal_verification_status,numerical_status,novelty_status
+Thm-P0.1,"Exact discrete leading-order asymptotic and fixed-v speedup 1/sqrt(2v) (a.s., P, L^p, expectations)",PROVEN,PARTIALLY FORMALLY VERIFIED,NUMERICALLY SUPPORTED,G. Potentially original theorem
+Thm-P1.1,"Quantitative two-sided second-order bounds: O_P(1) lower and O(sqrt(K) ln ln K / ln K) upper",PROVEN,PARTIALLY FORMALLY VERIFIED,NUMERICALLY SUPPORTED,F. Potentially original extension
+Conj-P1-OlnK,"Exact O(ln K) Bramson-type deterministic second-order constant",STILL OPEN,NOT FORMALLY VERIFIED,NUMERICALLY SUPPORTED,H. Unresolved research question
+Thm-P2.1,"Joint-limit theorem: lower bound on K_m*v_m->inf, upper bound on K_m*v_m/(ln(2/v_m))^2->inf",PROVEN,PARTIALLY FORMALLY VERIFIED,NUMERICALLY SUPPORTED,F. Potentially original extension
+Thm-P2.2,"Disproof of 1-parameter universal crossover function F(K*v)",DISPROVEN,PARTIALLY FORMALLY VERIFIED,EXACTLY CHECKED,F. Potentially original extension
+Thm-P3.1,"Non-identifiability from (mean, var, rho) (CE7-DEP)",PROVEN,FULLY FORMALLY VERIFIED,EXACTLY CHECKED,E. New combination of established results
+Thm-P3.2,"Universal Theta(ln K) collapse for quadratic-variance M_sc trees",PROVEN,PARTIALLY FORMALLY VERIFIED,NUMERICALLY SUPPORTED,G. Potentially original theorem
+Thm-CE1-CE2-SC,"Disproof of variance monotonicity and determinacy inside M_sc",DISPROVEN,FULLY FORMALLY VERIFIED,EXACTLY CHECKED,E. New combination of established results
+Thm-Moments-Convex,"Universal mean preservation, convex-order dominance in M_sc, no FSD",PROVEN,FULLY FORMALLY VERIFIED,EXACTLY CHECKED,A. Classical result
+Thm-Periodic,"Periodic nonnegative operators: primitivity, Jordan blocks, rho_V=rho_0 1/k decay, CE4",PROVEN,PARTIALLY FORMALLY VERIFIED,EXACTLY CHECKED,A. Classical result

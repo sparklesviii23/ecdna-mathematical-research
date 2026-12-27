@@ -1,0 +1,102 @@
+[
+  {
+    "id": "Thm-P0.1",
+    "claim": "Exact discrete leading-order asymptotic T_K^tree(C1(v))/sqrt(2K/(v ln 2)) -> 1 (a.s., P, L^p) and fixed-v speedup 1/sqrt(2v) (ratio of expectations & expectation of ratio)",
+    "proof_status": "PROVEN",
+    "formal_verification_status": "PARTIALLY FORMALLY VERIFIED",
+    "numerical_status": "NUMERICALLY SUPPORTED",
+    "novelty_status": "G. Potentially original theorem",
+    "lean_declarations": ["copyTree_conservation", "copyTree_carrier_lower_bound", "pgf_riccati_real", "pgf_reciprocal_step_real", "pgf_iter_upper_bound_real", "taylor_pgf_contraction_real"],
+    "evidence": "proofs/asymptotic_speedup_proof.md; formal_verification/Research/LeadingOrder.lean"
+  },
+  {
+    "id": "Thm-P1.1",
+    "claim": "Quantitative two-sided second-order bounds: O_P(1) left-tail lower bound and O(sqrt(K) ln ln K / ln K) upper bound",
+    "proof_status": "PROVEN",
+    "formal_verification_status": "PARTIALLY FORMALLY VERIFIED",
+    "numerical_status": "NUMERICALLY SUPPORTED",
+    "novelty_status": "F. Potentially original extension",
+    "lean_declarations": ["pgf_iter_upper_bound_real", "taylor_pgf_contraction_real"],
+    "evidence": "proofs/second_order_analysis.md"
+  },
+  {
+    "id": "Conj-P1-OlnK",
+    "claim": "Exact O(ln K) Bramson-type deterministic second-order constant for T_K^tree(C1(v))",
+    "proof_status": "STILL OPEN",
+    "formal_verification_status": "NOT FORMALLY VERIFIED",
+    "numerical_status": "NUMERICALLY SUPPORTED",
+    "novelty_status": "H. Unresolved research question",
+    "lean_declarations": [],
+    "evidence": "proofs/second_order_analysis.md; documentation/unresolved_problem_register.md"
+  },
+  {
+    "id": "Thm-P2.1",
+    "claim": "Joint-limit theorem: lower bound on K_m*v_m -> inf, matching upper bound on K_m*v_m/(ln(2/v_m))^2 -> inf",
+    "proof_status": "PROVEN",
+    "formal_verification_status": "PARTIALLY FORMALLY VERIFIED",
+    "numerical_status": "NUMERICALLY SUPPORTED",
+    "novelty_status": "F. Potentially original extension",
+    "lean_declarations": ["pgf_iter_upper_bound_real"],
+    "evidence": "proofs/joint_limit_analysis.md"
+  },
+  {
+    "id": "Thm-P2.2",
+    "claim": "Disproof of any 1-parameter universal crossover function F(K*v) (incompatible Theta(log m) vs Omega(m) sequences at K_m*v_m = 1/m)",
+    "proof_status": "DISPROVEN",
+    "formal_verification_status": "PARTIALLY FORMALLY VERIFIED",
+    "numerical_status": "EXACTLY CHECKED",
+    "novelty_status": "F. Potentially original extension",
+    "lean_declarations": ["pgf_iter_upper_bound_real"],
+    "evidence": "proofs/joint_limit_analysis.md; tests/test_property_based.py"
+  },
+  {
+    "id": "Thm-P3.1",
+    "claim": "Non-identifiability of dependent inheritance from mean, variance, and pairwise correlation rho (CE7-DEP: D1(1/3) vs BetaBin(4,1,1))",
+    "proof_status": "PROVEN",
+    "formal_verification_status": "FULLY FORMALLY VERIFIED",
+    "numerical_status": "EXACTLY CHECKED",
+    "novelty_status": "E. New combination of established results",
+    "lean_declarations": ["ce7_dep_non_identifiability"],
+    "evidence": "proofs/dependent_inheritance_analysis.md; formal_verification/Research/Counterexamples.lean"
+  },
+  {
+    "id": "Thm-P3.2",
+    "claim": "Universal Theta(ln K) collapse for all quadratic-variance M_sc trees (Var(Z_u0 | k) >= c_0 * k^2)",
+    "proof_status": "PROVEN",
+    "formal_verification_status": "PARTIALLY FORMALLY VERIFIED",
+    "numerical_status": "NUMERICALLY SUPPORTED",
+    "novelty_status": "G. Potentially original theorem",
+    "lean_declarations": ["copyTree_maxLeaf_le_two_pow", "greedy_daughter_monotone", "copyTree_root_le_maxLeaf"],
+    "evidence": "proofs/dependent_inheritance_analysis.md; formal_verification/Research/Conservation.lean"
+  },
+  {
+    "id": "Thm-CE1-CE2-SC",
+    "claim": "Disproof of variance monotonicity (CE1-SC) and determinacy (CE2-SC) strictly inside M_sc",
+    "proof_status": "DISPROVEN",
+    "formal_verification_status": "FULLY FORMALLY VERIFIED",
+    "numerical_status": "EXACTLY CHECKED",
+    "novelty_status": "E. New combination of established results",
+    "lean_declarations": ["ce1_sc_disproof", "ce2_sc_disproof"],
+    "evidence": "counterexamples/counterexample_collection.md; formal_verification/Research/Counterexamples.lean"
+  },
+  {
+    "id": "Thm-Moments-Convex",
+    "claim": "Universal mean preservation, 1-step convex-order dominance in M_sc, and failure of FSD (CE3)",
+    "proof_status": "PROVEN",
+    "formal_verification_status": "FULLY FORMALLY VERIFIED",
+    "numerical_status": "EXACTLY CHECKED",
+    "novelty_status": "A. Classical result",
+    "lean_declarations": ["symCopyConserving_mean", "symCopyConserving_convex_order", "binomDist_mean", "ce3_no_first_order_dominance"],
+    "evidence": "proofs/theorems_and_proofs.md; formal_verification/Research/FiniteDistributions.lean"
+  },
+  {
+    "id": "Thm-Periodic",
+    "claim": "Periodic nonnegative operators: irreducibility vs primitivity, Jordan rate O(k^(m2-1)|lam2/rho1|^k), rho_V=rho_0 Theta(1/k) decay, CE4",
+    "proof_status": "PROVEN",
+    "formal_verification_status": "PARTIALLY FORMALLY VERIFIED",
+    "numerical_status": "EXACTLY CHECKED",
+    "novelty_status": "A. Classical result",
+    "lean_declarations": ["ce4_noncommuting_periodic_operators"],
+    "evidence": "proofs/theorems_and_proofs.md; formal_verification/Research/Counterexamples.lean"
+  }
+]

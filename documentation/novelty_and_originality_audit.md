@@ -1,0 +1,38 @@
+# Exhaustive Mathematical Novelty Audit & Lean 4 Verification Coverage Matrix
+
+## 1. Independent Mathematical Novelty Assessment
+
+Every result is classified against the broader probability, branching-process, large-deviation, stochastic-order, spectral-theory, and formal-verification literature using the required 7-level taxonomy: `Classical result`, `Direct corollary`, `Known result with new exposition`, `New special case`, `Potentially original extension`, `Potentially original theorem`, or `Open conjecture`.
+
+| Manuscript Theorem | Final Status | Novelty Classification | Closest Classical Precedent & Exact Mathematical Difference |
+|---|---|---|---|
+| **Prop. 1.1 (Ill-posedness of naive speedup)** | `PROVEN` | Known result with new exposition | Synthesizes classical gambler's ruin ($\mathbb{E}[\tau_K^{\mathrm{lin}}]=\infty$) and degenerate $C_0$ ($T_K=\infty$) to formally diagnose ambiguity in ecDNA speedup statements. |
+| **Thm. 1 (Lineage moments, PGF, convex order)** | `PROVEN` / `FORMALLY VERIFIED` (1-step) | Classical result (new Lean 4 formalization) | Athreya & Ney (1972); Kimmel & Axelrod (1990); Shaked & Shanthikumar (2007). Novelty is limited to the Lean 4 formalization over `SymCopyConserving`. |
+| **Thm. 2 (CE1-SC, CE2-SC disproof inside $\mathcal{M}_{\mathrm{sc}}$)** | `DISPROVEN` (conjecture) / `FORMALLY VERIFIED` | New special case / sharp counterexamples | Convex-order theory (Shaked & Shanthikumar 2007) implies variance does not determine tail probabilities in general; we exhibit minimal exact-rational counterexamples strictly inside the symmetric copy-conserving class $\mathcal{M}_{\mathrm{sc}}$ ($\mathrm{supp}\subseteq\{0..2k\}$, $Q(k,j)=Q(k,2k-j)$), formally verified in Lean 4. |
+| **Thm. 3 (Repaired OST, structural tree conservation, exact DP)** | `PROVEN` / `FORMALLY VERIFIED` (conservation & Markov tail) | Direct corollary (OST) + new special case (exact sister-coupled tree DP & Lean `CopyTree`) | Doob's Optional Stopping Theorem is classical; we restore explicit (H1)–(H2) hypotheses and derive conservation + carrier lower bound directly from an inductive `CopyTree` in Lean 4. |
+| **Thm. 4 / Thm. 2.1 (Exact discrete $T_K^{\mathrm{tree}}(C_1(v)) \sim \sqrt{2K/(v\ln 2)}$ a.s., $\mathbb{P}$, $L^p$)** | `PROVEN` | **Potentially original theorem** | Biggins (1979), Bramson (1978), Hu & Shi (2009), and Aïdékon (2013) establish maxima of *additive* branching random walks / BBM. Here the state-dependent variance $\mathrm{Var}(Z_{u0}\mid Z_u=k)=vk$ yields a *square-root* branching process with **exact negative sister correlation** ($Z_{u0}+Z_{u1}=2Z_u$). Our discrete proof combines an exact PGF Riccati recursion (lower bound, zero diffusion approximation) with coarse-grained supercritical Galton–Watson + Berry–Esseen + deterministic copy-conservation boosting (upper bound + $L^p$ integrability). |
+| **Thm. 4 / Thm. 2.2 (Exact $K=k_0+1$ law, non-uniformity, non-commuting limits)** | `PROVEN` | **Potentially original extension** | Proves exact closed-form $\mathbb{P}_{k_0}(T_{k_0+1}^{\mathrm{tree}}>n)=q(k_0,v)^{2^n-1}$, fixed-$K$ scaling $\Theta_K(\ln(1/v))$, and non-commutativity $\lim_{v\downarrow 0}\lim_{K\to\infty}\neq \lim_{K\to\infty}\lim_{v\downarrow 0}$ for $C_1(v)$. |
+| **Thm. 5 (Periodic operators: primitivity, Jordan blocks, $\rho_V=\rho_0$ $1/k$ decay, CE4/CE5)** | `PROVEN` / `FORMALLY VERIFIED` (CE4) | Classical result / Direct corollary | Seneta (1981) for Perron–Frobenius & Jordan block asymptotics; Magnus & Winkler (1966) for Hill's equation. CE4 and CE5 provide explicit domain-independent counterexamples. |
+| **Second-order $O(\ln K)$ Bramson-type delay for $T_K^{\mathrm{tree}}(C_1(v))$** | `STILL OPEN` | Open conjecture | Exact leading constant is now proved; the second-order logarithmic term remains open (previous heuristic claims withdrawn). |
+
+---
+
+## 2. Lean 4 Formal-Verification Coverage Matrix (`formal_verification/EcDNAMathProofs.lean`, Lean 4.36.0)
+
+All 14 headline theorems compile cleanly with **zero `sorry`**, **zero `admit`**, **zero `native_decide`**, and **zero custom axioms** (`formal_verification/lean_audit.log`).
+
+| Manuscript Theorem | Exact Mathematical Statement | Lean Theorem Name | Hypotheses | Verified Conclusion | Missing Components (Paper Proof Only) | Compilation | Axiom Dependencies |
+|---|---|---|---|---|---|---|---|
+| Prop. 1.1 / Thm. 1 | Under $C_0$, no leaf in `CopyTree n k` reaches $K > k$ | `c0_tree_never_exceeds_k0` | `t.isC0`, `k < K` | `t.maxLeaf < K` | None | PASS | `propext, Quot.sound` |
+| Thm. 3(2) | Depth-$n$ `CopyTree` has $2^n$ leaves | `copyTree_leafCount` | Any `t : CopyTree n k` | `t.leafCount = 2^n` | None | PASS | `propext, Quot.sound` |
+| Thm. 3(2) | Sum of leaf copies $= 2^n k$ derived from local `l + r = 2 * k` | `copyTree_conservation` | `t : CopyTree n k` | `t.leafSum = 2^n * k` | None | PASS | `propext, Classical.choice, Quot.sound` |
+| Thm. 2.1 (Step 3) | If $\max Z_u < K$, carriers $\cdot (K-1) \ge 2^n k$ | `copyTree_carrier_lower_bound` | `t : CopyTree n k`, `t.maxLeaf < K` | `2^n * k ≤ t.carrierCount * (K - 1)` | Continuous/probabilistic Borel–Cantelli & Berry–Esseen | PASS | `propext, Classical.choice, Quot.sound` |
+| Thm. 3(1a) | Finite-distribution Markov tail $K\cdot\mathbb{P}(Z\ge K)\le \mathbb{E}[Z]$ | `finDist_markov_tail` | `d : FinDist M`, `K : Nat` | `K * d.tailNum K ≤ d.meanNum` | Infinite-horizon Fatou/UI | PASS | `propext, Quot.sound` |
+| Thm. 1(2) | Every $Q \in \mathcal{M}_{\mathrm{sc}}$ preserves mean $\mathbb{E}[Z]=k$ | `symCopyConserving_mean` | `d : SymCopyConserving k` | `d.meanNum = k * d.denom` | Multi-step tower property | PASS | `propext, Classical.choice, Quot.sound` |
+| Thm. 1(3) | Every $Q \in \mathcal{M}_{\mathrm{sc}}$ dominates $C_0$ in 1-step convex order | `symCopyConserving_convex_order` | `d : SymCopyConserving k`, midpoint-convex $\varphi$ | `d.denom * φ k ≤ ∑ d.weight j * φ j` | Multi-step induction on $n$ | PASS | `propext, Classical.choice, Quot.sound` |
+| Thm. 1(1–2) | $\mathrm{Bin}(2k, 1/2) \in \mathcal{M}_{\mathrm{sc}}$ has mean $k$ & variance $k/2$ | `binomDist_mean`, `binomDist_variance` | `k : Nat` | Exact integer-scaled mean & 2nd moment | $n$-step PGF | PASS | `propext, Classical.choice, Quot.sound` |
+| Thm. 2 (CE1-SC) | $S_A, S_B \in \mathcal{M}_{\mathrm{sc}}$: $\mathrm{Var}(S_B)>\mathrm{Var}(S_A)$ yet $\mathbb{P}_{S_B}(\ge 4)<\mathbb{P}_{S_A}(\ge 4)$ | `ce1_sc_membership_and_disproof` | Explicit `SymCopyConserving 3` instances | Equal mean, higher var, lower crossing | Multi-step gambler's ruin ($1/2 < 3/4$) | PASS | `propext, Quot.sound` |
+| Thm. 2 (CE2-SC) | $S_1, S_2 \in \mathcal{M}_{\mathrm{sc}}$: equal mean $3$, equal var $2$, $\mathbb{P}_{S_1}(\ge 5)\neq\mathbb{P}_{S_2}(\ge 5)$ | `ce2_sc_membership_and_disproof` | Explicit `SymCopyConserving 3` instances | Equal mean, equal var, unequal crossing | None | PASS | `propext, Quot.sound` |
+| Thm. 1(3) (CE3) | $\mathrm{Bin}(2, 1/2)$ does not FSD $C_0$ at $k_0 = 1$ | `ce3_no_first_order_dominance` | `binomDist 1` | `tailNum 1 < denom` and `0 < tailNum 2` | None | PASS | `propext, Classical.choice, Quot.sound` |
+| Thm. 5 (CE4) | $A_2 A_1 \neq A_1 A_2$ for explicit $2\times 2$ nonnegative matrices | `ce4_noncommuting_periodic_operators` | Explicit `Nat` matrices | `matMul2 A2 A1 ≠ matMul2 A1 A2` | Real Perron–Frobenius eigenvectors | PASS | `propext` |
+| Thm. 2.1 (Lem. 2.3) | Exact algebraic identity $f_v(1+u) = 1 + u + \frac{v}{2}u^2$ | `pgf_riccati_identity` | `vn un D : Int` | Scaled polynomial identity | Analytic telescoping & Borel–Cantelli | PASS | `propext, Classical.choice, Quot.sound` |

@@ -1,0 +1,23 @@
+# Lean 4 / Lake build artifacts & cached Mathlib packages
+formal_verification/.lake/
+*.olean
+*.ilean
+*.trace
+
+# Python caches
+__pycache__/
+*.pyc
+.pytest_cache/
+.hypothesis/
+
+# LaTeX intermediates
+manuscript/*.aux
+manuscript/*.bbl
+manuscript/*.blg
+manuscript/*.log
+manuscript/*.out
+manuscript/*.toc
+
+# OS & temporary files
+.DS_Store
+*.tar.gz

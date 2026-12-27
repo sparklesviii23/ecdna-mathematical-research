@@ -1,0 +1,18 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- /Users/vii/.cache/uv/builds-v0/.tmpFeMFIJ/bin/python
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: /Users/vii/Documents/papers/project 1/ecdna-mathematical-research
+plugins: hypothesis-6.179.0
+collecting ... collected 8 items
+
+tests/test_property_based.py::test_c1_kernel_normalization_symmetry_and_moments PASSED [ 12%]
+tests/test_property_based.py::test_p3_ce7_dep_non_identifiability_regression PASSED [ 25%]
+tests/test_property_based.py::test_p3_d1_logK_collapse_vs_E_sqrtK PASSED [ 37%]
+tests/test_property_based.py::test_p2_non_universality_at_identical_Kv PASSED [ 50%]
+tests/test_property_based.py::test_p0_lemma_pgf_riccati_bound PASSED     [ 62%]
+tests/test_property_based.py::test_p1_taylor_pgf_contraction PASSED      [ 75%]
+tests/test_property_based.py::test_theorem5_jordan_equality_decay PASSED [ 87%]
+tests/test_property_based.py::test_v4_erratum_p33_false_0270_and_certified_amgm PASSED [100%]
+
+============================== 8 passed in 0.30s ===============================

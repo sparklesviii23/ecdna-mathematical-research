@@ -1,0 +1,145 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=teal!70!black,
+  urlcolor=blue!60!black
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\Bin}{\mathrm{Bin}}
+\newcommand{\Mmp}{\mathcal{M}_{\mathrm{mp}}}
+\newcommand{\Msc}{\mathcal{M}_{\mathrm{sc}}}
+
+\title{\textbf{First-Passage Asymptotics, Second-Order Bounds, Joint-Limit Non-Universality, and Dependent-Inheritance Phase Transitions in Discrete Stochastic Trees}}
+\author{Pomirleanu Vlad-Andrei}
+\date{December 27, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We resolve four core mathematical problems for discrete copy-number inheritance on proliferating binary trees with exact sister-cell copy conservation ($Z_{u0}+Z_{u1}=2Z_u$). \textbf{(P0 --- Leading-Order Asymptotics):} For the parametric error-prone family $C_1(v)$ ($v\in(0,1/2]$, with binomial inheritance $E\equiv C_1(1/2)$) and any fixed $k_0\in\NN_+$, we prove entirely in discrete time (zero diffusion approximation) that $T_K^{\mathrm{tree}}(C_1(v))/\sqrt{2K/(v\ln 2)}\to 1$ almost surely, in probability, and in $L^p$ ($p\ge 1$), establishing the exact fixed-$v$ speedup ratio $1/\sqrt{2v}$ in a.s., probability, ratio-of-expectations, and expectation-of-ratio senses. \textbf{(P1 --- Second-Order Bounds, Level 2):} We prove a sharp $O_{\PP}(1)$ exponential left-tail lower bound $\PP_{k_0}(T_K^{\mathrm{tree}}\le n_*-y)\le C_{v,k_0}e^{-(2\ln 2)y}$ (implying $\EE_{k_0}[T_K^{\mathrm{tree}}]\ge n_*-C'_{v,k_0}$) and a quantitative upper bound $T_K^{\mathrm{tree}}\le n_*+O_v(\sqrt{K}\ln\ln K/\ln K)$ (Level~2 two-sided bounds; exact $O(\ln K)$ coefficient remains open). \textbf{(P2 --- Joint Limits \& Non-Universality):} For joint sequences $(K_m,v_m)$ with $K_m\to\infty$, the diffusive lower bound holds whenever $K_m v_m\to\infty$ and matching convergence ($T_{K_m}^{\mathrm{tree}}/n_*\xrightarrow{\PP,L^p}1$) holds whenever $K_m v_m/(\ln(2/v_m))^2\to\infty$ (the narrow band $1\ll K_m v_m\lesssim (\ln(2/v_m))^2$ remains open); conversely, we \textbf{disprove} the existence of any 1-parameter universal crossover function $F(Kv)$ on the strict joint domain $\mathcal{D}_0$ ($K_m\to\infty, v_m\downarrow 0, K_m v_m\to 0$) via two sequences with identical $K_m v_m=1/m$ ($K_m^{(1)}=\lfloor\ln m\rfloor$ yielding $S=O((\ln m)^{3/2})$ vs.\ $K_m^{(2)}=m^2$ yielding $S=\Omega(m)$). \textbf{(P3 --- Generalized Dependent Inheritance):} We prove both finite-dimensional non-identifiability (CE7-DEP at $k=2,\rho=1/3$) and \textbf{asymptotic leading-constant non-identifiability} ($D_1(0.04)$ with $\limsup T_K/\ln K\le 5.000$ via a Lean-certified Weighted AM--GM bound vs.\ $D_3(0.04)$ with $\liminf T_K/\ln K\ge 5.4848$, sharing identical mean and variance $\forall k\ge 4$), alongside a universal phase transition: \emph{every} kernel in $\Msc$ with quadratic variance $\Var(Z_{u0}\mid Z_u=k)\ge c_0 k^2$ collapses full-tree first-passage scaling from $\Theta(\sqrt{K})$ to $\Theta(\ln K)$. Twenty-five theorems across eight Lean~4 + Mathlib modules (\texttt{v4.34.0-rc1}, zero \texttt{sorry}, zero custom axioms) verify the discrete, rational, and real-analytic core lemmas.
+\end{abstract}
+
+\section{Introduction and Scope}
+Stochastic copy-number partitioning on proliferating cell trees is motivated by extrachromosomal DNA (ecDNA) heterogeneity \cite{turner2017extrachromosomal,lange2022evolutionary,hung2024coordinated,sclc2025trends} (while \cite{cin2026trends} treats epigenetic chromosomal instability). Classical foundations reside in branching processes \cite{athreya1972branching,kimmel1990mathematical}, branching random walks \cite{bramson1978maximal,biggins1979growth,hushi2009minimal,aidekon2013convergence}, stochastic orders \cite{shaked2007stochastic}, Berry--Esseen bounds \cite{shevtsova2011berry}, and nonnegative periodic matrices \cite{seneta1981nonnegative,magnus1966hill}. All results below are domain-independent probability theorems; we do not optimize biological resistance or therapeutic schedules.
+
+\section{Formal Foundations, Parameter Domains, and Strict $\Msc$ Counterexamples}
+Let $\NN_0:=\{0,1,2,\dots\}$ and $\NN_+:=\{1,2,\dots\}$. On $(\Omega,\mathcal{F},\PP_{k_0})$ with $k_0\in\NN_+$, let $\mathcal{T}=\bigcup_{n\ge 0}\{0,1\}^n$ be the binary Ulam--Harris tree with $\mathcal{F}_n:=\sigma(Z_u:|u|\le n)$. Conditional on $\mathcal{F}_n$, daughter pairs $\{(Z_{u0},Z_{u1})\}_{u\in\mathcal{T}_n}$ are mutually independent across distinct $u\in\mathcal{T}_n$. We distinguish the broad mean-preserving class $\Mmp$ from the \textbf{strict symmetric copy-conserving class $\Msc\subset\Mmp$} satisfying $Z_{u0}+Z_{u1}=2Z_u$ a.s., $Q(k,j)=Q(k,2k-j)$, and $Q(0,\{0\})=1$. Within $\Msc$, $C_0$ has $Z_{u0}=k$, and $C_1(v)$ ($v\in(0,1/2]$) has one-copy PGF $f_v(s)=\frac{v}{2}+(1-v)s+\frac{v}{2}s^2$ ($E\equiv C_1(1/2)$). Boundary cases $k_0=0$ ($T_K^{\mathrm{tree}}=\infty$), $K\le k_0$ ($T_K^{\mathrm{tree}}=0$), and $v=0$ ($T_K^{\mathrm{tree}}(C_0)=\infty$) are explicitly excluded from asymptotic ratios. We strictly separate:
+\begin{align*}
+  \tau_K^{\mathrm{lin}} &:= \inf\{n\ge 0 : Z_n\ge K\}, \qquad
+  T_K^{\mathrm{tree}} := \inf\Big\{n\ge 0 : \max_{u\in\mathcal{T}_n} Z_u\ge K\Big\}, \\
+  T_{K,p}^{\mathrm{pop}} &:= \inf\Big\{n\ge 0 : \frac{1}{2^n}\sum_{u\in\mathcal{T}_n}\mathbf{1}\{Z_u\ge K\}\ge p\Big\}.
+\end{align*}
+
+\begin{theorem}[Moments, Convex Order, and Disproof Inside $\Msc$ --- \texttt{PROVEN / DISPROVEN}]\label{thm:msc}
+Every $Q\in\Msc$ preserves the mean ($\EE[Z_1]=k$) and dominates $C_0$ in convex order without first-order stochastic dominance (CE3; Lean/Mathlib: \texttt{symCopyConserving\_mean}, \texttt{symCopyConserving\_convex\_order}, \texttt{ce3\_no\_first\_order\_dominance}). Even inside $\Msc$:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \textbf{(CE1-SC, $k_0=3,K=4$):} $S_A$ with weights $(1/2,1/2)$ on $\{2,4\}$ ($\Var=1$) has $\PP_{S_A}(Z_1\ge 4)=1/2$ and ultimate hitting $3/4$, whereas $S_B$ with weights $(1/4,1/2,1/4)$ on $\{0,3,6\}$ ($\Var=9/2>1$) has strictly lower crossing ($1/4<1/2$) and ultimate hitting ($1/2<3/4$) (Lean/Mathlib: \texttt{ce1\_sc\_disproof}).
+  \item \textbf{(CE2-SC, $k_0=3,K=5$):} $S_1$ on $\{0,3,6\}$ ($(1/9,7/9,1/9)$) and $S_2$ on $\{1,3,5\}$ ($(1/4,1/2,1/4)$) share mean $3$ and variance $2$, yet $\PP_{S_1}(Z_1\ge 5)=1/9\neq 1/4=\PP_{S_2}(Z_1\ge 5)$ (Lean/Mathlib: \texttt{ce2\_sc\_disproof}; Figure~\ref{fig:ce}).
+\end{enumerate}
+\end{theorem}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.95\textwidth]{../figures/fig1_counterexamples_ce1_ce3.pdf}
+\caption{Strict $\Msc$ counterexamples CE1-SC, CE2-SC (A) and CE3 crossing tail CDFs (B).}
+\label{fig:ce}
+\end{figure}
+
+\section{P0 \& P1: Leading-Order Asymptotics and Quantitative Second-Order Bounds}
+
+\begin{theorem}[P0: Exact Discrete Leading-Order Asymptotics --- \texttt{PROVEN}]\label{thm:p0}
+Write $n_*(K,v):=\sqrt{2K/(v\ln 2)}$. For every fixed $v\in(0,1/2]$ and $k_0\in\NN_+$:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item $T_K^{\mathrm{tree}}(C_1(v))/n_*(K,v)\to 1$ almost surely, in probability, and in $L^p$ ($\forall p\ge 1$).
+  \item For $E\equiv C_1(1/2)$, on any joint space carrying both trees,
+  \[
+    \frac{T_K^{\mathrm{tree}}(C_1(v))}{T_K^{\mathrm{tree}}(E)} \xrightarrow[K\to\infty]{\text{a.s., }\PP} \frac{1}{\sqrt{2v}}, \qquad
+    \lim_{K\to\infty}\frac{\EE_{k_0}[T_K^{\mathrm{tree}}(C_1(v))]}{\EE_{k_0}[T_K^{\mathrm{tree}}(E)]} = \lim_{K\to\infty}\EE_{k_0}\!\left[\frac{T_K^{\mathrm{tree}}(C_1(v))}{T_K^{\mathrm{tree}}(E)}\right] = \frac{1}{\sqrt{2v}}.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof Summary (Complete Audited Proof in \texttt{proofs/asymptotic\_speedup\_proof.md})]
+\textbf{Lower Bound:} For $u_0\in(0,\frac{2}{vm})$, $f_v(1+u)=1+u+\frac{v}{2}u^2$ and reciprocal telescoping yield $u_m<\frac{u_0}{1-(vm/2)u_0}$ (Lean/Mathlib over $\RR$: \texttt{pgf\_iter\_upper\_bound\_real}). Applying Boole's union bound over $m\le N_-:=\lfloor(1-\varepsilon)n_*\rfloor$ using identical marginals $Z_u\stackrel{d}{=}Z_m$ and Markov's inequality on $(1+u_0)^{Z_m}$ yields $\PP_{k_0}(T_K^{\mathrm{tree}}\le N_-)\le 3^{k_0}n_*\exp(-\frac{\varepsilon}{2}\sqrt{2K\ln 2/v})$.
+\textbf{Upper Bound:} Choose $\delta=\varepsilon/4$, $h(\delta)$ with $2^h\PP(\mathcal{N}(0,1)\ge (1-\delta/2)\sqrt{2h\ln 2})\ge 4$, and $A_0(v,\delta,h)$ via Berry--Esseen \cite{shevtsova2011berry} on i.i.d.\ bounded $Y_{h,i}$ so $\EE[N_u\mid\mathcal{F}_{gh}]\ge 3$ for all $a\ge A_0$. By \texttt{taylor\_pgf\_contraction\_real} ($(1-t)^N\le 1-Nt+\frac{N(N-1)}{2}t^2$), $\EE[s_*^{N_u}\mid\mathcal{F}_{gh}]\le s_*:=1-2\cdot 4^{-h}$ uniformly, giving $\PP_z(T_K^{\mathrm{tree}}\le Gh)\ge p_h:=2\cdot 4^{-h}$ for all $z\ge A_0$. For every integer $n\ge N_+-1:=\lceil(1+\varepsilon)n_*\rceil-1$, setting $r_1(n):=n-m_0-Gh\ge \frac{\varepsilon}{4}n_*+(n-N_++1)$ and $E_1:=\{T_K^{\mathrm{tree}}>r_1(n)\}\in\mathcal{F}_{r_1(n)}$, structural copy conservation (\texttt{copyTree\_carrier\_lower\_bound}) ensures $M_1(\omega)\ge M_{\min}(n):=\lceil 2^{r_1(n)}k_0/(K-1)\rceil$ on $E_1$. Explicit tower-property conditioning gives $\PP_{k_0}(T_K^{\mathrm{tree}}>n)=\EE_{k_0}[\mathbf{1}_{E_1}\PP(T_K^{\mathrm{tree}}>n\mid\mathcal{F}_{r_1(n)})]\le (1-p_0p_h)^{M_{\min}(n)}\le \exp(-p_0p_h k_0 2^{r_1(n)}/K)$, proving a.s., $\PP$, $L^p$, ratio-of-expectations, and (via Cauchy--Schwarz on $\{T_K(E)<\frac{1}{2}n_*(K,1/2)\}$) expectation-of-ratio convergence.
+\end{proof}
+
+\begin{theorem}[P1: Quantitative Two-Sided Second-Order Bounds --- \texttt{PROVEN}; Exact $O(\ln K)$ Constant \texttt{STILL OPEN}]\label{thm:p1}
+For fixed $v\in(0,1/2]$ and $k_0\in\NN_+$:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \textbf{Sharp $O_{\PP}(1)$ Left-Tail Lower Bound:} Optimizing $\eta_m:=\frac{vm}{2K}$ in Lemma~P0.3 and summing the geometric series via $\frac{d}{dm}(m\ln 2-\frac{2K}{vm})\ge 2\ln 2$ on $(0,n_*]$ yields $\PP_{k_0}(T_K^{\mathrm{tree}}\le n_*-y)\le C_1(v,k_0)e^{-(2\ln 2)y}$ for all $y>0$, whence $(n_*-T_K^{\mathrm{tree}})_+=O_{\PP}(1)$, $\EE_{k_0}[T_K^{\mathrm{tree}}]\ge n_*-C_2(v,k_0)$, and $T_K^{\mathrm{tree}}\ge n_*-\frac{1}{\ln 2}\ln K-O_{\mathrm{a.s.}}(1)$.
+  \item \textbf{Quantitative Upper Bound:} Taking $\delta(K)=C\ln\ln K/\ln K$ in the coarse-grained GW argument yields $T_K^{\mathrm{tree}}(C_1(v))\le n_*(K,v)+O_v(\sqrt{K}\ln\ln K/\ln K)$ a.s., in $\PP$, and in expectation.
+\end{enumerate}
+\end{theorem}
+
+\section{P2: Joint-Limit Scaling and Disproof of a 1-Parameter Universal Crossover}
+
+\begin{theorem}[P2: Joint-Limit Criterion \& Non-Existence of Universal $F(Kv)$ --- \texttt{PROVEN}]\label{thm:p2}
+Let $(K_m,v_m)$ satisfy $K_m\to\infty$ and $v_m\in(0,1/2]$.
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \textbf{Joint Diffusive Regime:} The discrete lower bound $\PP_{k_0}(T_{K_m}^{\mathrm{tree}}/n_*(K_m,v_m)\ge 1-\varepsilon)\to 1$ holds whenever $K_m v_m\to\infty$; the matching upper bound (and hence $T_{K_m}^{\mathrm{tree}}/n_*(K_m,v_m)\xrightarrow{\PP,L^p} 1$) holds whenever $K_m v_m / (\ln(2/v_m))^2\to\infty$.
+  \item \textbf{Exact $K=k_0+1$ Law \& Non-Commuting Limits:} $\PP_{k_0}(T_{k_0+1}^{\mathrm{tree}}(C_1(v))>n)=q(k_0,v)^{2^n-1}$ for all $n\ge 0$, and for fixed $K>k_0$, $\EE_{k_0}[T_K^{\mathrm{tree}}(C_1(v))]=\Theta_K(\ln(1/v))$ as $v\downarrow 0$, so $\lim_{v\downarrow 0}\lim_{K\to\infty}\neq\lim_{K\to\infty}\lim_{v\downarrow 0}$ (Figure~\ref{fig:asymp}).
+  \item \textbf{Disproof of Any 1-Parameter Universal Crossover Function $F(Kv)$ on $\mathcal{D}_0$:} For every $(K,v)$ with $Kv\le 1$, Lemma~P0.3 at $u_0=1$ (\texttt{pgf\_iter\_u0\_one\_bound}) gives $\EE_1[T_K^{\mathrm{tree}}(C_1(v))]\ge K-2\log_2 K-4$. On the strict joint domain $\mathcal{D}_0$ ($K_m\to\infty, v_m\downarrow 0, K_m v_m\to 0$), two sequences with \textbf{identical} $K_m v_m=1/m$ have incompatible speedup ratios $S(K,v):=\EE_1[T_K(C_1(v))]/\EE_1[T_K(E)]$: Sequence~1 ($K_m^{(1)}=\lfloor\ln m\rfloor\to\infty$, $v_m^{(1)}=(m K_m^{(1)})^{-1}$) yields $S=O((\ln m)^{3/2})$, whereas Sequence~2 ($K_m^{(2)}=m^2\to\infty$, $v_m^{(2)}=m^{-3}$) yields $S=\Omega(m)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.95\textwidth]{../figures/fig2_asymptotic_speedup_and_noncommutativity.pdf}
+\caption{Exact binary-tree DP: (A) Theorem~\ref{thm:p0} fixed-$v$ convergence; (B) Theorem~\ref{thm:p2} non-commuting limits.}
+\label{fig:asymp}
+\end{figure}
+
+\section{P3: Generalized Dependent Inheritance --- Non-Identifiability and $\Theta(\ln K)$ Collapse}
+
+\begin{theorem}[P3: Non-Identifiability and Universal $\Theta(\ln K)$ Phase Transition --- \texttt{PROVEN}]\label{thm:p3}
+\leavevmode
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \textbf{Non-Identifiability from $(\text{mean},\text{variance},\rho)$ (CE7-DEP):} For every $k\ge 2$ and $\rho\in(0,1)$, the all-or-nothing mixture $D_1(\rho)=(1-\rho)\Bin(2k,1/2)+\rho\,\mathrm{Unif}\{0,2k\}$ and $\mathrm{BetaBin}(2k,\alpha,\alpha)$ ($\alpha=\frac{1-\rho}{2\rho}$) both lie in $\Msc$ with identical mean $k$, variance $\frac{k}{2}(1+(2k-1)\rho)$, and pairwise copy correlation $\rho$, yet distinct laws. At $k=2,\rho=1/3$, $\PP_{D_1}(Z_1=4)=5/24\neq 1/5=\PP_{\mathrm{BetaBin}(4,1,1)}(Z_1=4)$ (Lean/Mathlib: \texttt{ce7\_dep\_non\_identifiability}).
+  \item \textbf{Universal $\Theta(\ln K)$ Collapse Under Quadratic Variance:} Let $Q\in\Msc$ satisfy $\Var(Z_{u0}\mid Z_u=k)\ge c_0 k^2$ for all $k\ge k_*$ ($c_0\in(0,1]$) with non-absorbing $\{1,\dots,k_*-1\}$. By structural copy conservation (\texttt{copyTree\_maxLeaf\_le\_two\_pow}), $T_K^{\mathrm{tree}}(Q)\ge\lceil\log_2(K/k_0)\rceil$ deterministically. Along the greedy maximum daughter path $M_{n+1}=\max(Z_{u_n 0},Z_{u_n 1})\ge M_n$ (\texttt{greedy\_daughter\_monotone}), reverse Markov gives $\PP(M_{n+1}\ge (1+\sqrt{c_0/2})M_n\mid\mathcal{F}_n)\ge c_0/2$, and Hoeffding's inequality yields $\limsup_{K\to\infty} T_K^{\mathrm{tree}}(Q)/\ln K\le \frac{4}{c_0\ln(1+\sqrt{c_0/2})}$ a.s., in $\PP$, and in expectation.
+  \item \textbf{Asymptotic Leading-Constant Non-Identifiability (Theorem~P3.3, Certified):} At $\rho=0.04$, $D_1(0.04)$ and the bounded-jump kernel $D_3(0.04)\in\Msc$ share identical conditional mean $k$ and variance $\sigma^2(k)=\frac{k}{2}(1+(2k-1)\rho)$ for all $k\ge 4$, yet a Lean-certified Weighted AM--GM bound (\texttt{p33\_weighted\_amgm\_global\_bound}) on a finite-depth macro-block above $A_1:=\lceil A_0 e^{h_0\varepsilon}\rceil$ and \texttt{copyTree\_bounded\_ratio\_maxLeaf} yield strictly separated asymptotic constants: $\limsup_{K\to\infty} T_K^{\mathrm{tree}}(D_1(0.04))/\ln K \le 5.000 < 5.4848 < \frac{1}{\ln(1.2)} \le \liminf_{K\to\infty} T_K^{\mathrm{tree}}(D_3(0.04))/\ln K$ a.s.
+\end{enumerate}
+\end{theorem}
+
+\section{Repaired Optional Stopping, Periodic Spectral Audit, and Lean 4 + Mathlib Verification}
+
+\paragraph{Optional Stopping \& Periodic Operators.} Under explicit termination (H1) and uniform integrability (H2) (automatic in $\Msc$ via $Z_{\tau\wedge n}\le 2(K-1)$), $\PP_{k_0}(\tau_K^{\mathrm{lin}}<\infty)=k_0/\EE_{k_0}[Z_{\tau_K^{\mathrm{lin}}}\mid\tau_K^{\mathrm{lin}}<\infty]\le k_0/K$. For periodic nonnegative matrices $M=A_m\cdots A_1$, irreducibility yields existence of a periodic orbit $\pi^*(\ell)$ while primitivity yields global convergence at the exact Jordan rate $O(k^{m_2-1}|\lambda_2/\rho_1|^k)$; at the absorbing boundary $\rho_V=\rho_0$ with positive shedding $b^\top v_V>0$, carrier fraction decays algebraically as $\Theta(1/k)$ (Figure~\ref{fig:per}).
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.95\textwidth]{../figures/fig4_periodic_noncommuting_and_jordan.pdf}
+\caption{Periodic operator audit: (A) CE4 noncommuting phase reversal; (B) exact $\Theta(1/k)$ algebraic decay at $\rho_V=\rho_0$.}
+\label{fig:per}
+\end{figure}
+
+\paragraph{Lean 4 + Mathlib Project (`formal\_verification/`).} Twenty-five theorems across eight Mathlib modules (\texttt{Research/Foundations}, \texttt{Conservation}, \texttt{FiniteDistributions}, \texttt{LeadingOrder}, \texttt{SecondOrderAndJoint}, \texttt{Dependence}, \texttt{NumericalCertificates}, \texttt{Counterexamples}) compile cleanly under \texttt{leanprover/lean4:v4.34.0-rc1} and pinned Mathlib with zero \texttt{sorry}, zero \texttt{admit}, zero warnings, and zero custom axioms, corroborated by 8/8 \texttt{pytest}/\texttt{hypothesis} regression tests and the global numerical inequality audit (\texttt{results/numerical\_claims\_audit.csv}).
+
+\bibliographystyle{plain}
+\bibliography{../literature/verified_bibliography}
+\end{document}
